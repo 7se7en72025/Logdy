@@ -1,0 +1,39 @@
+{
+  "name": "logdy",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --ext .js,.ts,.tsx || true",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "latest",
+    "@radix-ui/react-tooltip": "latest",
+    "next": "13.5.4",
+    "ai": "latest",
+    "clsx": "latest",
+    "tailwind-merge": "latest",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "@neondatabase/serverless": "latest",
+    "drizzle-orm": "latest",
+    "drizzle-kit": "latest",
+    "pg": "8.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.4.2",
+    "@types/react": "18.2.21",
+    "@types/pg": "8.6.6",
+    "eslint": "8.47.0",
+    "@typescript-eslint/parser": "6.7.0",
+    "@typescript-eslint/eslint-plugin": "6.7.0",
+    "autoprefixer": "latest",
+    "@tailwindcss/postcss": "latest",
+    "postcss": "latest",
+    "tailwindcss": "latest",
+    "typescript": "5.6.2"
+  }
+}
