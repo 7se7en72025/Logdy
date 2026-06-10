@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 type Log = {
   id: string
@@ -11,20 +11,20 @@ type Log = {
   createdAt: string
 }
 
-const LEVEL_STYLES: Record<Log['level'], { badge: string; row: string }> = {
-  error: { badge: 'bg-red-950 text-red-400 border border-red-900', row: 'hover:bg-red-950/20' },
-  warn: { badge: 'bg-amber-950 text-amber-400 border border-amber-900', row: 'hover:bg-amber-950/20' },
-  info: { badge: 'bg-blue-950 text-blue-400 border border-blue-900', row: '' },
-  debug: { badge: 'bg-zinc-900 text-zinc-500 border border-zinc-800', row: '' },
+const LEVEL_STYLES: Record<Log['level'], { badge: string; row: string; dot: string }> = {
+  error: { badge: 'bg-rose-500/15 text-rose-200 border-rose-400/20', row: 'hover:bg-rose-500/5', dot: 'bg-rose-400' },
+  warn: { badge: 'bg-amber-500/15 text-amber-100 border-amber-300/20', row: 'hover:bg-amber-500/5', dot: 'bg-amber-300' },
+  info: { badge: 'bg-sky-500/15 text-sky-100 border-sky-300/20', row: 'hover:bg-sky-500/5', dot: 'bg-sky-300' },
+  debug: { badge: 'bg-zinc-500/15 text-zinc-200 border-zinc-400/20', row: 'hover:bg-white/5', dot: 'bg-zinc-400' },
 }
 
-const SVC_COLORS: Record<string, string> = {
-  api: '#4D9FE8',
-  auth: '#00E87A',
-  checkout: '#E8A020',
-  db: '#9070E8',
-  worker: '#E87070',
-  default: '#5A5A9A',
+const SERVICE_COLORS: Record<string, string> = {
+  api: '#f87171',
+  auth: '#60a5fa',
+  checkout: '#fbbf24',
+  db: '#34d399',
+  worker: '#c084fc',
+  default: '#a1a1aa',
 }
 
 export default function Dashboard() {
@@ -36,7 +36,6 @@ export default function Dashboard() {
   const [aiResult, setAiResult] = useState<{ sql: string; count: number } | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
   const [live, setLive] = useState(true)
-  const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let alive = true
@@ -110,217 +109,254 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0A10] text-zinc-200 font-mono flex flex-col">
-      <header className="bg-[#09090F] border-b border-zinc-800/60 px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span
-            className={`w-2 h-2 rounded-full ${live ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-zinc-600'} transition-all`}
-            style={live ? { animation: 'pulse 1.8s ease-in-out infinite' } : {}}
-          />
-          <span className="text-sm font-medium text-white tracking-wide">logdy</span>
-          <span className="text-xs text-zinc-600 ml-1">{live ? 'live' : 'paused'}</span>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-zinc-500">
-          <span className="bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1">
-            today <span className="text-white font-medium">{logs.length.toLocaleString()}</span>
-          </span>
-          <span className="bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1">
-            errors <span className="text-red-400 font-medium">{counts.error}</span>
-          </span>
-          <button
-            onClick={() => {
-              setLive(true)
-              fetch('/api/logs')
-                .then((response) => response.json())
-                .then((data) => setLogs(data.logs ?? data ?? []))
-              setAiResult(null)
-            }}
-            className="bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1 hover:border-zinc-600 transition-colors"
-          >
-            ↺ reset
-          </button>
-        </div>
-      </header>
-
-      <div className="flex flex-1 min-h-0">
-        <aside className="w-44 flex-shrink-0 border-r border-zinc-800/60 bg-[#09090F] py-3 flex flex-col gap-0">
-          <p className="px-3 text-[10px] text-zinc-600 uppercase tracking-widest mb-1.5">Services</p>
-          {['all', ...services].map((service) => {
-            const serviceKey = service ?? 'all'
-
-            return (
-              <button
-                key={serviceKey}
-                onClick={() => setFilter(serviceKey)}
-                className={`px-3 py-1.5 text-xs text-left flex justify-between items-center border-l-2 transition-all ${
-                  filter === serviceKey
-                    ? 'border-emerald-400 text-white bg-zinc-900/60'
-                    : 'border-transparent text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900/30'
-                }`}
-              >
-                <span className="flex items-center gap-1.5">
-                  {serviceKey !== 'all' && (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                      style={{ background: SVC_COLORS[String(serviceKey)] ?? SVC_COLORS.default }}
-                    />
-                  )}
-                  {serviceKey}
+    <div className="japanese-shell">
+      <div className="relative mx-auto max-w-[1600px]">
+        <header className="glass-panel panel-line relative z-10 flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="red-sun" />
+            <div>
+              <div className="kanji-title text-[10px] tracking-[0.36em] text-rose-200/70">観測 / Kansoku</div>
+              <div className="mt-1 flex items-center gap-3">
+                <h1 className="text-2xl font-semibold tracking-[0.08em] text-white">logdy</h1>
+                <span className={`rounded-full border px-2.5 py-1 text-[11px] uppercase tracking-[0.28em] ${live ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-zinc-400/20 bg-zinc-400/10 text-zinc-300'}`}>
+                  {live ? 'live' : 'paused'}
                 </span>
-                <span className="text-zinc-700 text-[10px]">
-                  {serviceKey === 'all' ? logs.length : logs.filter((log) => log.service === serviceKey).length}
-                </span>
-              </button>
-            )
-          })}
-
-          <div className="border-t border-zinc-800/60 mt-3 pt-3">
-            <p className="px-3 text-[10px] text-zinc-600 uppercase tracking-widest mb-1.5">Level</p>
-            {(Object.entries(counts) as [keyof typeof counts, number][]).map(([level, count]) => (
-              <button
-                key={level}
-                onClick={() => setLevelFilter(levelFilter === level ? 'all' : level)}
-                className={`px-3 py-1.5 text-xs text-left flex justify-between items-center w-full transition-all ${
-                  levelFilter === level ? 'text-white bg-zinc-900/60' : 'text-zinc-500 hover:text-zinc-300'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <span className={`h-1.5 rounded-sm ${level === 'error' ? 'w-7 bg-red-500' : level === 'warn' ? 'w-5 bg-amber-500' : level === 'info' ? 'w-14 bg-blue-500' : 'w-3 bg-zinc-600'}`} />
-                  {level}
-                </span>
-                <span className="text-zinc-700 text-[10px]">{count}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
-
-        <main className="flex-1 flex flex-col min-w-0 min-h-0">
-          <div className="bg-[#0C0C14] border-b border-zinc-800/60 px-3 py-2 flex items-center gap-2">
-            <div className="flex-1 bg-zinc-900 border border-zinc-800 rounded-md px-3 py-1.5 flex items-center gap-2 text-xs text-zinc-600">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
-              Search logs...
+              </div>
+              <p className="mt-2 max-w-2xl text-sm text-zinc-300/80">
+                Quiet, sharp observability with realtime logs, AI queries, and a dashboard styled like a midnight Tokyo control room.
+              </p>
             </div>
-            <select
-              className="bg-zinc-900 border border-zinc-800 rounded-md px-2 py-1.5 text-xs text-zinc-400 outline-none"
-              value={levelFilter}
-              onChange={(event) => setLevelFilter(event.target.value)}
-            >
-              <option value="all">All levels</option>
-              <option value="error">Error</option>
-              <option value="warn">Warn</option>
-              <option value="info">Info</option>
-              <option value="debug">Debug</option>
-            </select>
           </div>
 
-          {counts.error > 0 && (
-            <div className="bg-red-950/20 border-b border-red-900/30 px-3 py-1.5 flex items-center gap-2 text-xs text-red-400/80">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-              {counts.error} errors detected -{' '}
-              <button className="underline underline-offset-2" onClick={() => setLevelFilter('error')}>
-                filter to errors
-              </button>
-            </div>
-          )}
-
-          <div className="flex-1 overflow-y-auto">
-            <div
-              className="grid text-[10px] text-zinc-600 uppercase tracking-wider px-3 py-1.5 border-b border-zinc-800/40"
-              style={{ gridTemplateColumns: '90px 52px 88px 1fr' }}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2">today <span className="text-white">{logs.length.toLocaleString()}</span></span>
+            <span className="rounded-full border border-rose-400/15 bg-rose-400/10 px-3 py-2">errors <span className="text-rose-100">{counts.error}</span></span>
+            <span className="rounded-full border border-sky-400/15 bg-sky-400/10 px-3 py-2">warn <span className="text-sky-100">{counts.warn}</span></span>
+            <button
+              onClick={() => {
+                setLive(true)
+                fetch('/api/logs')
+                  .then((response) => response.json())
+                  .then((data) => setLogs(data.logs ?? data ?? []))
+                setAiResult(null)
+              }}
+              className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-zinc-100 transition hover:border-rose-300/30 hover:bg-rose-300/10"
             >
-              <span>Time</span>
-              <span>Level</span>
-              <span>Service</span>
-              <span>Message</span>
+              reset
+            </button>
+          </div>
+        </header>
+
+        <section className="mt-4 grid gap-4 lg:grid-cols-[250px_1fr_360px]">
+          <aside className="glass-panel flex flex-col gap-5 p-4">
+            <div>
+              <div className="kanji-title text-[10px] tracking-[0.32em] text-zinc-400">SERVICES</div>
+              <div className="mt-3 space-y-2">
+                {['all', ...services].map((service) => {
+                  const serviceKey = service ?? 'all'
+
+                  return (
+                    <button
+                      key={serviceKey}
+                      onClick={() => setFilter(serviceKey)}
+                      className={`flex w-full items-center justify-between rounded-2xl border px-3 py-2 text-left transition ${
+                        filter === serviceKey
+                          ? 'border-rose-300/25 bg-rose-300/10 text-white shadow-[0_0_0_1px_rgba(251,113,133,0.08)]'
+                          : 'border-white/8 bg-white/3 text-zinc-300 hover:border-white/16 hover:bg-white/6'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 text-sm">
+                        {serviceKey !== 'all' && (
+                          <span className="h-2.5 w-2.5 rounded-full" style={{ background: SERVICE_COLORS[serviceKey] ?? SERVICE_COLORS.default }} />
+                        )}
+                        <span>{serviceKey}</span>
+                      </span>
+                      <span className="rounded-full border border-white/8 bg-black/20 px-2 py-0.5 text-[11px] text-zinc-200">
+                        {serviceKey === 'all' ? logs.length : logs.filter((log) => log.service === serviceKey).length}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
-            {filtered.length === 0 && (
-              <div className="text-center text-zinc-600 text-xs py-16">
-                No logs yet -{' '}
-                <a href="/api/ingest" className="text-blue-500 underline">
-                  ingest your first log
-                </a>
+            <div className="border-t border-white/8 pt-4">
+              <div className="kanji-title text-[10px] tracking-[0.32em] text-zinc-400">LEVEL</div>
+              <div className="mt-3 space-y-2">
+                {(Object.entries(counts) as [keyof typeof counts, number][]).map(([level, count]) => (
+                  <button
+                    key={level}
+                    onClick={() => setLevelFilter(levelFilter === level ? 'all' : level)}
+                    className={`flex w-full items-center justify-between rounded-2xl border px-3 py-2 text-left transition ${
+                      levelFilter === level ? 'border-white/18 bg-white/8 text-white' : 'border-white/8 bg-white/3 text-zinc-300 hover:border-white/16 hover:bg-white/6'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 text-sm capitalize">
+                      <span className={`h-2.5 w-10 rounded-full ${level === 'error' ? 'bg-rose-400' : level === 'warn' ? 'bg-amber-300' : level === 'info' ? 'bg-sky-300' : 'bg-zinc-500'}`} />
+                      {level}
+                    </span>
+                    <span className="rounded-full border border-white/8 bg-black/20 px-2 py-0.5 text-[11px] text-zinc-200">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-black/20 p-4">
+              <div className="kanji-title text-[10px] tracking-[0.32em] text-zinc-400">STATUS</div>
+              <div className="mt-4 space-y-3 text-sm text-zinc-300">
+                <div className="flex items-center justify-between rounded-2xl border border-white/8 bg-white/4 px-3 py-2">
+                  <span>stream</span>
+                  <span className={live ? 'text-emerald-300' : 'text-zinc-400'}>{live ? 'live' : 'paused'}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-2xl border border-white/8 bg-white/4 px-3 py-2">
+                  <span>query</span>
+                  <span className={aiLoading ? 'text-amber-200' : 'text-zinc-200'}>{aiLoading ? 'running' : 'idle'}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-2xl border border-white/8 bg-white/4 px-3 py-2">
+                  <span>database</span>
+                  <span className="text-rose-200">neon</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <main className="glass-panel flex min-h-[760px] min-w-0 flex-col overflow-hidden">
+            <div className="panel-line flex flex-col gap-3 border-b border-white/8 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <div className="kanji-title text-[10px] tracking-[0.32em] text-zinc-400">LOG RIVER</div>
+                <h2 className="mt-1 text-lg text-white">current signal</h2>
+              </div>
+              <div className="flex items-center gap-2 rounded-full border border-white/8 bg-black/20 px-3 py-2 text-xs text-zinc-300">
+                <span className="text-rose-200">◉</span>
+                search / filters / live stream
+              </div>
+            </div>
+
+            {counts.error > 0 && (
+              <div className="border-b border-rose-300/15 bg-rose-300/10 px-4 py-2 text-sm text-rose-100/90">
+                {counts.error} errors detected - filter to isolate the edge.
               </div>
             )}
 
-            {filtered.map((log) => (
-              <div key={log.id}>
-                <div
-                  className={`grid px-3 py-1.5 border-b border-zinc-800/30 cursor-pointer text-xs transition-colors ${LEVEL_STYLES[log.level]?.row ?? ''} ${expanded === log.id ? 'bg-zinc-900/40' : 'hover:bg-zinc-900/20'}`}
-                  style={{ gridTemplateColumns: '90px 52px 88px 1fr' }}
-                  onClick={() => setExpanded(expanded === log.id ? null : log.id)}
-                >
-                  <span className="text-zinc-600 text-[11px] tabular-nums">
-                    {new Date(log.createdAt).toLocaleTimeString('en-US', { hour12: false })}
-                  </span>
-                  <span>
-                    <span className={`text-[10px] font-medium px-1 py-0.5 rounded ${LEVEL_STYLES[log.level]?.badge ?? ''}`}>{log.level}</span>
-                  </span>
-                  <span className="text-zinc-500 text-[11px] flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: SVC_COLORS[log.service ?? ''] ?? SVC_COLORS.default }} />
-                    {log.service ?? '—'}
-                  </span>
-                  <span className={`truncate ${log.level === 'error' ? 'text-red-300' : log.level === 'warn' ? 'text-amber-300' : 'text-zinc-300'}`}>
-                    {log.message}
-                  </span>
-                </div>
+            <div className="grid grid-cols-[94px_66px_92px_1fr] gap-0 border-b border-white/8 bg-black/20 px-4 py-3 text-[10px] uppercase tracking-[0.32em] text-zinc-500">
+              <span>time</span>
+              <span>level</span>
+              <span>service</span>
+              <span>message</span>
+            </div>
 
-                {expanded === log.id && log.metadata && (
-                  <div className="px-3 pb-3 pt-2 bg-zinc-900/30 border-b border-zinc-800/40">
-                    <pre className="text-[11px] text-zinc-400 bg-zinc-950 border border-zinc-800 rounded-md p-3 overflow-x-auto leading-relaxed">
-                      {JSON.stringify(log.metadata, null, 2)}
-                    </pre>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {filtered.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center gap-4 px-8 py-16 text-center">
+                  <div className="red-sun" />
+                  <div>
+                    <div className="kanji-title text-[10px] tracking-[0.34em] text-zinc-400">NO SIGNAL</div>
+                    <p className="mt-3 max-w-md text-sm text-zinc-300/80">
+                      No logs yet. Send a request to the ingest endpoint and the river will fill immediately.
+                    </p>
                   </div>
-                )}
-              </div>
-            ))}
-            <div ref={bottomRef} />
-          </div>
+                </div>
+              ) : (
+                filtered.map((log) => (
+                  <div key={log.id}>
+                    <button
+                      type="button"
+                      onClick={() => setExpanded(expanded === log.id ? null : log.id)}
+                      className={`grid w-full grid-cols-[94px_66px_92px_1fr] gap-0 border-b border-white/6 px-4 py-3 text-left transition ${LEVEL_STYLES[log.level].row} ${expanded === log.id ? 'bg-white/5' : 'bg-transparent'}`}
+                    >
+                      <span className="text-[11px] tabular-nums text-zinc-400">
+                        {new Date(log.createdAt).toLocaleTimeString('en-US', { hour12: false })}
+                      </span>
+                      <span>
+                        <span className={`inline-flex rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.24em] ${LEVEL_STYLES[log.level].badge}`}>
+                          {log.level}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-2 text-[11px] text-zinc-300">
+                        <span className={`h-2.5 w-2.5 rounded-full ${LEVEL_STYLES[log.level].dot}`} />
+                        {log.service ?? '—'}
+                      </span>
+                      <span className={`truncate text-sm ${log.level === 'error' ? 'text-rose-100' : log.level === 'warn' ? 'text-amber-50' : 'text-zinc-100'}`}>
+                        {log.message}
+                      </span>
+                    </button>
 
-          <div className="border-t border-zinc-800/60 bg-[#0C0C14] px-3 py-2.5">
-            {aiResult && (
-              <div className="text-[11px] text-zinc-500 mb-2 flex items-center gap-2">
-                <span className="text-emerald-500">✓</span>
-                <code className="text-zinc-600 text-[10px]">{aiResult.sql.slice(0, 80)}...</code>
-                <span className="text-zinc-600">→ {aiResult.count} results</span>
+                    {expanded === log.id && log.metadata && (
+                      <div className="border-b border-white/6 bg-black/20 px-4 py-3">
+                        <pre className="overflow-x-auto rounded-2xl border border-white/8 bg-[#070810] p-4 text-[11px] leading-relaxed text-zinc-300">
+                          {JSON.stringify(log.metadata, null, 2)}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </main>
+
+          <aside className="glass-panel flex flex-col gap-4 p-4">
+            <div>
+              <div className="kanji-title text-[10px] tracking-[0.32em] text-zinc-400">AI QUERY</div>
+              <div className="mt-3 rounded-3xl border border-white/8 bg-black/20 p-4">
+                <label className="mb-2 block text-sm text-zinc-300">Ask your logs in plain English</label>
+                <textarea
+                  className="min-h-[140px] w-full resize-none rounded-2xl border border-white/10 bg-[#080912] px-4 py-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-rose-300/30"
+                  placeholder='「checkout の error を last hour で見せて」'
+                  value={aiQuery}
+                  onChange={(event) => setAiQuery(event.target.value)}
+                  onKeyDown={(event) => event.key === 'Enter' && (event.metaKey || event.ctrlKey) && handleAiQuery()}
+                />
                 <button
-                  onClick={() => {
-                    setLive(true)
-                    setAiResult(null)
-                    fetch('/api/logs')
-                      .then((response) => response.json())
-                      .then((data) => setLogs(data.logs ?? data ?? []))
-                  }}
-                  className="ml-auto text-zinc-600 hover:text-zinc-400 underline underline-offset-2"
+                  onClick={handleAiQuery}
+                  disabled={aiLoading}
+                  className="mt-3 inline-flex w-full items-center justify-center rounded-2xl border border-rose-300/20 bg-rose-400/15 px-4 py-3 text-sm font-medium text-rose-50 transition hover:bg-rose-400/20 disabled:opacity-50"
                 >
-                  clear
+                  {aiLoading ? 'querying...' : 'run query'}
                 </button>
               </div>
-            )}
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded bg-zinc-900 border border-zinc-800 flex items-center justify-center flex-shrink-0">
-                <span className="text-[11px]">✦</span>
-              </div>
-              <input
-                className="flex-1 bg-zinc-900 border border-zinc-800 rounded-md px-3 py-1.5 text-xs text-zinc-300 placeholder:text-zinc-600 outline-none focus:border-zinc-600 transition-colors font-mono"
-                placeholder='Ask your logs... e.g. "show all errors from checkout in the last hour"'
-                value={aiQuery}
-                onChange={(event) => setAiQuery(event.target.value)}
-                onKeyDown={(event) => event.key === 'Enter' && handleAiQuery()}
-              />
-              <button
-                onClick={handleAiQuery}
-                disabled={aiLoading}
-                className="bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-md px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 transition-all disabled:opacity-50 flex items-center gap-1.5"
-              >
-                {aiLoading ? '...' : '↵ query'}
-              </button>
             </div>
-          </div>
-        </main>
+
+            <div className="rounded-3xl border border-white/10 bg-black/20 p-4">
+              <div className="kanji-title text-[10px] tracking-[0.32em] text-zinc-400">RESULT</div>
+              <div className="mt-3 space-y-3">
+                <div className="rounded-2xl border border-white/8 bg-[#080912] p-3 text-sm text-zinc-300">
+                  {aiResult ? (
+                    <>
+                      <div className="text-emerald-200">{aiResult.count} rows</div>
+                      <code className="mt-2 block break-words text-[11px] leading-relaxed text-zinc-400">{aiResult.sql}</code>
+                    </>
+                  ) : (
+                    <span className="text-zinc-500">The generated SQL will appear here.</span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-center text-xs text-zinc-300">
+                  <div className="rounded-2xl border border-white/8 bg-white/4 px-3 py-3">
+                    <div className="text-rose-200">{counts.error}</div>
+                    <div className="mt-1 text-[10px] uppercase tracking-[0.22em] text-zinc-500">error</div>
+                  </div>
+                  <div className="rounded-2xl border border-white/8 bg-white/4 px-3 py-3">
+                    <div className="text-amber-100">{counts.warn}</div>
+                    <div className="mt-1 text-[10px] uppercase tracking-[0.22em] text-zinc-500">warn</div>
+                  </div>
+                  <div className="rounded-2xl border border-white/8 bg-white/4 px-3 py-3">
+                    <div className="text-sky-100">{counts.info}</div>
+                    <div className="mt-1 text-[10px] uppercase tracking-[0.22em] text-zinc-500">info</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-black/20 p-4">
+              <div className="kanji-title text-[10px] tracking-[0.32em] text-zinc-400">GUIDE</div>
+              <div className="mt-3 space-y-2 text-sm text-zinc-300">
+                <p>• Stream logs live from `/api/logs/stream`.</p>
+                <p>• Ask in natural language and let the model produce SQL.</p>
+                <p>• Switch between services and levels from the left rail.</p>
+              </div>
+            </div>
+          </aside>
+        </section>
       </div>
     </div>
   )
